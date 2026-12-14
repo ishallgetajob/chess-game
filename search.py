@@ -6,6 +6,7 @@ from copy import deepcopy
 
 MATE_SCORE = 100000
 nodes = 0
+MAX_Q_DEPTH = 4
 
 #implementing minimax
 def minimax(board, state, depth):
@@ -145,7 +146,7 @@ def alpha_beta(board, state, depth, alpha, beta):
         return 0
 
     if depth == 0:
-        return evaluate_board(board)
+        return quiescence(board, state, alpha, beta)
 
     moves = order_moves(board, moves, state)
 
@@ -238,4 +239,130 @@ def order_moves(board, moves, state):
     )
 
     return ordered_moves
+
+#tactical moves
+def is_tactical_move(board, move, state):
+    start_row, start_col = get_coordinates(move[:2])
+    end_row, end_col = get_coordinates(move[2:4])
+
+    piece = board[start_row][start_col]
+    target = board[end_row][end_col]
+
+    # Normal capture
+    if target != "--":
+        return True
+
+    # Pawn promotion
+    if len(move) == 5:
+        return True
+
+    # En passant
+    if piece[1] == "P":
+        if move[2:4] == state["en_passant"]:
+            if start_col != end_col:
+                return True
+
+    return False
+
+def quiescence(board, state, alpha, beta, q_depth=0):
+    global nodes
+    nodes += 1
+
+    color = state["turn"]
+    moves = generate_legal_moves(board, color, state)
+    in_check = is_in_check(board, color)
+
+    # Checkmate or stalemate
+    if len(moves) == 0:
+        if in_check:
+            if color == "w":
+                return -MATE_SCORE + q_depth
+            else:
+                return MATE_SCORE - q_depth
+
+        return 0
+
+    # Draw
+    if draw_reason(board, state) is not None:
+        return 0
+
+    stand_pat = evaluate_board(board)
+
+    # Limit extra search depth
+    if q_depth >= MAX_Q_DEPTH:
+        return stand_pat
+
+    # Only search tactical moves unless in check
+    if not in_check:
+        tactical_moves = []
+
+        for move in moves:
+            if is_tactical_move(board, move, state):
+                tactical_moves.append(move)
+
+        moves = tactical_moves
+
+    moves = order_moves(board, moves, state)
+
+    # White maximizes
+    if color == "w":
+        if in_check:
+            best_score = float("-inf")
+        else:
+            best_score = stand_pat
+
+            if stand_pat >= beta:
+                return stand_pat
+
+            alpha = max(alpha, stand_pat)
+
+        for move in moves:
+            new_board = deepcopy(board)
+            new_state = deepcopy(state)
+
+            play_move(new_board, move, new_state)
+
+            score = quiescence(
+                new_board, new_state,
+                alpha, beta, q_depth + 1
+            )
+
+            best_score = max(best_score, score)
+            alpha = max(alpha, best_score)
+
+            if alpha >= beta:
+                break
+
+        return best_score
+
+    # Black minimizes
+    else:
+        if in_check:
+            best_score = float("inf")
+        else:
+            best_score = stand_pat
+
+            if stand_pat <= alpha:
+                return stand_pat
+
+            beta = min(beta, stand_pat)
+
+        for move in moves:
+            new_board = deepcopy(board)
+            new_state = deepcopy(state)
+
+            play_move(new_board, move, new_state)
+
+            score = quiescence(
+                new_board, new_state,
+                alpha, beta, q_depth + 1
+            )
+
+            best_score = min(best_score, score)
+            beta = min(beta, best_score)
+
+            if alpha >= beta:
+                break
+
+        return best_score
     
