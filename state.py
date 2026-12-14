@@ -6,7 +6,10 @@ def create_state():
             "k": True,
             "q": True
         },
-        "en_passant": None
+        "en_passant": None,
+        "turn": "w",
+        "halfmove": 0,
+        "fullmove": 1
     }
 
 
@@ -61,3 +64,17 @@ def update_en_passant(state, piece, start_row, end_row, col):
             number = 8 - middle_row
 
             state["en_passant"] = letter + str(number)
+
+
+
+def update_turn(state, piece, captured):
+    if piece[1] == "P" or captured != "--":
+        state["halfmove"] = 0
+    else:
+        state["halfmove"] += 1
+
+    if piece[0] == "b":
+        state["fullmove"] += 1
+        state["turn"] = "w"
+    else:
+        state["turn"] = "b"
