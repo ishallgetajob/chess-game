@@ -1,3 +1,6 @@
+from state import update_castling
+
+
 def create_board(): #def is used to define a function in Python.
     board = [
         ["bR", "bN", "bB", "bQ", "bK", "bB", "bN", "bR"],
@@ -46,13 +49,29 @@ def get_square(row, col):
 
 
 #moving a piece
-def make_move(board, move): #chessboard bata move ligyo as a parameter, suppose move ="e2"
+def make_move(board, move, state=None): #chessboard bata move ligyo as a parameter, suppose move ="e2"
     start_row, start_col = get_coordinates(move[:2])#current row&col ligyo after getting coordinates 
     #from the get_coordinate func of the piece that we're gon move i.e e2 ko r&c
    
     end_row, end_col = get_coordinates(move[2:4]) #move garne row&col ligyo i.e e2 to e4 move[2:4]
 
     piece = board[start_row][start_col] #suppose e2 ma hamro piece cha
+    captured = board[end_row][end_col]
+
+    if state is not None:
+        update_castling(
+            state, piece, move[:2], move[2:4], captured
+        )
+
+    if piece[1] == "K" and abs(end_col - start_col) == 2: #abs returns absolute value of a no.
+
+        if end_col == 6:
+            board[start_row][5] = board[start_row][7] #kingside castling
+            board[start_row][7] = "--"
+
+        elif end_col == 2:
+            board[start_row][3] = board[start_row][0]
+            board[start_row][0] = "--"
 
     if piece[1] == "P" and len(move) == 5:
         piece = piece[0] + move[4].upper() #converts q to Q for eg

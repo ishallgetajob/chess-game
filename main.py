@@ -1,21 +1,31 @@
 from board import print_board, make_move
 from moves import generate_legal_moves
+from state import create_state
 
 board = []
 
 for row in range(8):
-    board.append(["--"] * 8) #multiply the list by 8 repeats the elements 8 times
+    board.append(["--"] * 8)
 
 board[7][4] = "wK"
-board[0][0] = "bK"
-board[1][4] = "wP"
+board[7][0] = "wR"
+board[7][7] = "wR"
+board[0][4] = "bK"
 
-print("Before promotion:")
+state = create_state()
+
+print("Before castling:")
 print_board(board)
 
-print("Legal moves:", generate_legal_moves(board, "w"))
+print("Legal moves:", generate_legal_moves(board, "w", state))
 
-make_move(board, "e7e8n")
+#assert check whether a condition is true or not
+assert "e1g1" in generate_legal_moves(board, "w", state)
+assert "e1c1" in generate_legal_moves(board, "w", state)
 
-print("\nAfter promotion:")
+make_move(board, "e1g1", state)
+
+print("\nAfter castling:")
 print_board(board)
+
+print("Castling rights:", state["castling"])

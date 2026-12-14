@@ -141,7 +141,7 @@ def king_moves(board, row, col):
 
 
 #all possible moves
-def generate_moves(board, color):
+def generate_moves(board, color, state=None):
     all_moves = [] #stores all possible moves
 
     for row in range(8): #loop through all 64 squares
@@ -168,6 +168,9 @@ def generate_moves(board, color):
 
             elif piece[1] == "K":
                 moves = king_moves(board, row, col)
+
+                if state is not None:
+                    moves += castling_moves(board, color, state)
 
             for new_row, new_col in moves:
                 start = get_square(row, col)
@@ -206,20 +209,16 @@ def is_in_check(board, color): #check whether the king is in check or not
     if king is None:
         return True
 
+    row, col = get_coordinates(king)
     enemy = opposite_color(color)
-    enemy_moves = generate_moves(board, enemy)
 
-    for move in enemy_moves: 
-        if move[2:4] == king: #suppose king e1 ma cha and the opp's move is e8e1
-            return True
-
-    return False
+    return is_square_attacked(board, row, col, enemy)
 
 
 #generating legal moves
-def generate_legal_moves(board, color):
+def generate_legal_moves(board, color, state=None):
     legal_moves = []
-    possible_moves = generate_moves(board, color)
+    possible_moves = generate_moves(board, color, state)
 
     for move in possible_moves:
         row, col = get_coordinates(move[2:4])
@@ -244,8 +243,8 @@ def generate_legal_moves(board, color):
 #checkmate and stalemate
 #checkmate = king in check + no legal moves
 #stalemate = king not in check + no legal moves
-def game_status(board, color):
-    legal_moves = generate_legal_moves(board, color)
+def game_status(board, color, state=None):
+    legal_moves = generate_legal_moves(board, color, state)
 
     if len(legal_moves) == 0:
         if is_in_check(board, color):
@@ -257,3 +256,82 @@ def game_status(board, color):
         return "check"
 
     return "playing"
+
+
+
+def is_square_attacked(board, row, col, enemy): #enemy = colour of the attacking piece
+    for r in range(8):
+        for c in range(8):
+            piece = board[r][c]
+
+            if piece == "--" or piece[0] != enemy:
+                continue
+
+            if piece[1] == "P":
+                if enemy == "w":
+                    direction = -1
+                else:
+                    direction = 1
+
+                attacks = [
+                    (r + direction, c - 1),
+                    (r + direction, c + 1)
+                ]
+
+            elif piece[1] == "N":
+                attacks = knight_moves(board, r, c)
+
+            elif piece[1] == "R":
+                attacks = rook_moves(board, r, c)
+
+            elif piece[1] == "B":
+                attacks = bishop_moves(board, r, c)
+
+            elif piece[1] == "Q":
+                attacks = queen_moves(board, r, c)
+
+            elif piece[1] == "K":
+                attacks = king_moves(board, r, c)
+
+            if (row, col) in attacks:
+                return True
+
+    return False
+
+
+#checking white or black castling
+def castling_moves(board, color, state):
+    moves = []
+    rights = state["castling"]
+    enemy = opposite_color(color)
+
+    if color == "w":
+        row = 7
+        kingside = "K"
+        queenside = "Q"
+    else:
+        row = 0
+        kingside = "k"
+        queenside = "q"
+
+    if board[row][4] != color + "K":
+        return moves
+
+    if is_in_check(board, color):
+        return moves
+
+    if rights[kingside]:
+        if board[row][7] == color + "R":
+            if board[row][5] == "--" and board[row][6] == "--":
+                if not is_square_attacked(board, row, 5, enemy):
+                    if not is_square_attacked(board, row, 6, enemy):
+                        moves.append((row, 6))
+
+    if rights[queenside]:
+        if board[row][0] == color + "R":
+            if board[row][1] == "--" and board[row][2] == "--" and board[row][3] == "--":
+                if not is_square_attacked(board, row, 3, enemy):
+                    if not is_square_attacked(board, row, 2, enemy):
+                        moves.append((row, 2))
+
+    return moves
