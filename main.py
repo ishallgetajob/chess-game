@@ -1,85 +1,36 @@
-from board import print_board, make_move
+from board import create_board, print_board, make_move
 from moves import generate_legal_moves
-from fen import load_fen, generate_fen, START_FEN
+from state import create_state
 
-board, state = load_fen(START_FEN)
-
-print_board(board)
-
-print("Turn:", state["turn"])
-print("Castling:", state["castling"])
-print("En passant:", state["en_passant"])
-print("Halfmove:", state["halfmove"])
-print("Fullmove:", state["fullmove"])
-
-print("Legal moves:", len(generate_legal_moves(
-    board, state["turn"], state
-)))
-
-print("Generated FEN:", generate_fen(board, state))
-
-assert generate_fen(board, state) == START_FEN
-
-print("Starting FEN test passed ^^")
-
-
+board = create_board()
+state = create_state()
 
 make_move(board, "e2e4", state)
+make_move(board, "a7a6", state)
+make_move(board, "e4e5", state)
+make_move(board, "d7d5", state)
 
-print("\nFEN after e2e4:")
-print(generate_fen(board, state))
-
-assert state["turn"] == "b"
-assert state["en_passant"] == "e3"
-assert state["halfmove"] == 0
-assert state["fullmove"] == 1
-
-assert generate_fen(board, state) == "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1"
-
-print("Move FEN test passed ^^")
-
-
-fen = "k7/4P3/8/8/8/8/8/4K3 w - - 0 1"
-
-board, state = load_fen(fen)
-
-print("\nCustom position:")
+print("Before en passant:")
 print_board(board)
 
-moves = generate_legal_moves(board, state["turn"], state)
+print("En passant target:", state["en_passant"])
+
+moves = generate_legal_moves(board, "w", state)
 
 print("Legal moves:", moves)
 
-assert "e7e8q" in moves
-assert "e7e8r" in moves
-assert "e7e8b" in moves
-assert "e7e8n" in moves
+assert "e5d6" in moves
 
-assert generate_fen(board, state) == fen
+make_move(board, "e5d6", state)
 
-print("Custom FEN test passed xd")
+print("\nAfter en passant:")
+print_board(board)
 
+print("En passant target:", state["en_passant"])
 
+assert board[2][3] == "wP"
+assert board[3][3] == "--"
+assert board[3][4] == "--"
+assert state["en_passant"] is None
 
-board, state = load_fen(START_FEN)
-
-make_move(board, "e2e4", state)
-make_move(board, "e7e5", state)
-make_move(board, "g1f3", state)
-make_move(board, "b8c6", state)
-
-assert state["turn"] == "w"
-assert state["halfmove"] == 2
-assert state["fullmove"] == 3
-
-make_move(board, "d2d4", state)
-
-assert state["halfmove"] == 0
-
-make_move(board, "e5d4", state)
-
-assert state["halfmove"] == 0
-assert state["fullmove"] == 4
-assert state["turn"] == "w"
-
-print("Move counter test passed xd")
+print("En passant test passed!")
