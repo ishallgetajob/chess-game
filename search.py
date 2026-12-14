@@ -1,3 +1,4 @@
+import time
 from board import make_move, get_coordinates
 from evaluation import evaluate_board, PIECE_VALUES
 from moves import generate_legal_moves, is_in_check
@@ -7,6 +8,15 @@ from copy import deepcopy
 MATE_SCORE = 100000
 nodes = 0
 MAX_Q_DEPTH = 4
+stop_time = None
+
+class SearchTimeout(Exception):
+    pass #leaves the class body empty
+
+def check_time():
+    if stop_time is not None:
+        if time.monotonic() >= stop_time:
+            raise SearchTimeout()
 
 #implementing minimax
 def minimax(board, state, depth):
@@ -96,6 +106,7 @@ def find_best_move(board, state, depth):
         best_score = float("inf")
 
     for move in moves:
+        check_time()
         new_board = deepcopy(board)
         new_state = deepcopy(state)
 
@@ -127,6 +138,7 @@ def find_best_move(board, state, depth):
 def alpha_beta(board, state, depth, alpha, beta):
     global nodes
     nodes += 1
+    check_time()
 
     color = state["turn"]
     moves = generate_legal_moves(board, color, state)
@@ -267,6 +279,7 @@ def is_tactical_move(board, move, state):
 def quiescence(board, state, alpha, beta, q_depth=0):
     global nodes
     nodes += 1
+    check_time()
 
     color = state["turn"]
     moves = generate_legal_moves(board, color, state)
@@ -365,4 +378,44 @@ def quiescence(board, state, alpha, beta, q_depth=0):
                 break
 
         return best_score
+
+
+#implementing iterative deepening
+def iterative_deepening(board, state, max_depth=5, time_limit=3):
+    global stop_time
+
+    moves = generate_legal_moves(board, state["turn"], state)
+
+    if len(moves) == 0:
+        return None, None, 0
+
+    # Backup move in case time runs out early
+    best_move = order_moves(board, moves, state)[0]
+    best_score = evaluate_board(board)
+    completed_depth = 0
+
+    stop_time = time.monotonic() + time_limit
+
+    try:
+        for depth in range(1, max_depth + 1):
+            check_time()
+
+            move, score = find_best_move(board, state, depth)
+
+            if move is not None:
+                best_move = move
+                best_score = score
+                completed_depth = depth
+
+            # Stop if a forced checkmate is found
+            if abs(best_score) >= MATE_SCORE - 100:
+                break
+
+    except SearchTimeout:
+        pass
+
+    finally:
+        stop_time = None
+
+    return best_move, best_score, completed_depth
     
