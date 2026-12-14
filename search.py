@@ -1,6 +1,6 @@
-from board import make_move
+from board import make_move, get_coordinates
+from evaluation import evaluate_board, PIECE_VALUES
 from moves import generate_legal_moves, is_in_check
-from evaluation import evaluate_board
 from draw import draw_reason, play_move
 from copy import deepcopy
 
@@ -83,6 +83,8 @@ def find_best_move(board, state, depth):
             float("-inf"), float("inf")
         )
 
+    moves = order_moves(board, moves, state)
+
     best_move = None
     alpha = float("-inf")
     beta = float("inf")
@@ -145,6 +147,8 @@ def alpha_beta(board, state, depth, alpha, beta):
     if depth == 0:
         return evaluate_board(board)
 
+    moves = order_moves(board, moves, state)
+
     #white maximizes
     if color == "w":
         best_score = float("-inf")
@@ -190,3 +194,48 @@ def alpha_beta(board, state, depth, alpha, beta):
                 break
 
         return best_score
+
+
+#move scoring func
+def score_move(board, move, state):
+    score = 0
+
+    start_row, start_col = get_coordinates(move[:2])
+    end_row, end_col = get_coordinates(move[2:4])
+
+    attacker = board[start_row][start_col]
+    victim = board[end_row][end_col]
+
+    # Normal capture
+    if victim != "--":
+        score += 10 * PIECE_VALUES[victim[1]]
+        score -= PIECE_VALUES[attacker[1]]
+
+    # En passant capture
+    elif attacker[1] == "P":
+        if move[2:4] == state["en_passant"]:
+            if start_col != end_col:
+                score += 900
+
+    # Pawn promotion
+    if len(move) == 5:
+        promoted_piece = move[4].upper()
+        score += 10000 + PIECE_VALUES[promoted_piece]
+
+    # Castling
+    if attacker[1] == "K":
+        if abs(end_col - start_col) == 2:
+            score += 50
+
+    return score
+
+#sorting the moves
+def order_moves(board, moves, state):
+    ordered_moves = sorted(
+        moves,
+        key=lambda move: score_move(board, move, state),
+        reverse=True
+    )
+
+    return ordered_moves
+    

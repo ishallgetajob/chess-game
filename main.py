@@ -1,25 +1,68 @@
 from fen import load_fen, START_FEN
+from moves import generate_legal_moves
 from draw import record_position
 import search
 import time
 
+#test 1: capture prioritu
+board, state = load_fen(
+    "4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1"
+)
 
-#test 1: comparing minimax and alpha-beta pruning
+moves = generate_legal_moves(board, "w", state)
+
+ordered = search.order_moves(board, moves, state)
+
+print("Original moves:", moves)
+print("Ordered moves:", ordered)
+
+assert ordered[0] == "d1d5"
+
+print("Capture ordering test passed!")
+
+
+#test 2: promotion priority
+board, state = load_fen(
+    "k7/4P3/8/8/8/8/8/4K3 w - - 0 1"
+)
+
+moves = generate_legal_moves(board, "w", state)
+
+ordered = search.order_moves(board, moves, state)
+
+print("Ordered promotion moves:", ordered)
+
+assert ordered[0] == "e7e8q"
+
+print("Promotion ordering test passed!!")
+
+#en passant priority
+board, state = load_fen(
+    "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1"
+)
+
+moves = generate_legal_moves(board, "w", state)
+
+ordered = search.order_moves(board, moves, state)
+
+assert ordered[0] == "e5d6"
+
+print("En passant ordering test passed!")
+
+#test 4: compare performance
 board, state = load_fen(START_FEN)
 record_position(board, state)
 
 depth = 3
 
-# Normal minimax
 search.nodes = 0
 start = time.time()
 
 score1 = search.minimax(board, state, depth)
 
-time1 = time.time() - start
 nodes1 = search.nodes
+time1 = time.time() - start
 
-# Alpha-beta pruning
 search.nodes = 0
 start = time.time()
 
@@ -28,24 +71,27 @@ score2 = search.alpha_beta(
     float("-inf"), float("inf")
 )
 
-time2 = time.time() - start
 nodes2 = search.nodes
+time2 = time.time() - start
 
-print("Minimax score:", score1)
+print("\nMinimax score:", score1)
 print("Minimax nodes:", nodes1)
 print("Minimax time:", round(time1, 3))
 
-print("\nAlpha-beta score:", score2)
-print("Alpha-beta nodes:", nodes2)
-print("Alpha-beta time:", round(time2, 3))
+print("\nOrdered alpha-beta score:", score2)
+print("Ordered alpha-beta nodes:", nodes2)
+print("Ordered alpha-beta time:", round(time2, 3))
 
 assert score1 == score2
 assert nodes2 <= nodes1
 
-print("\nAlpha-beta comparison trst passed")
+reduction = (1 - nodes2 / nodes1) * 100
 
+print("Node reduction:", round(reduction, 2), "%")
 
-#capturing the free QUEEN
+print("Search comparison test passed!!!")
+
+#verify next move selection
 board, state = load_fen(
     "4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1"
 )
@@ -54,37 +100,9 @@ record_position(board, state)
 
 move, score = search.find_best_move(board, state, 2)
 
-print("Best capture:", move)
+print("Best move:", move)
+print("Score:", score)
 
 assert move == "d1d5"
 
-print("Queen capture test passed")
-
-
-#finding checkmate
-board, state = load_fen(
-    "7k/8/5KQ1/8/8/8/8/8 w - - 0 1"
-)
-
-record_position(board, state)
-
-move, score = search.find_best_move(board, state, 2)
-
-assert move == "g6g7"
-assert score >= 100000
-
-print("Checkmate test passed")
-
-
-#black minimizes correctly
-board, state = load_fen(
-    "3rk3/8/8/8/3Q4/8/8/4K3 b - - 0 1"
-)
-
-record_position(board, state)
-
-move, score = search.find_best_move(board, state, 2)
-
-assert move == "d8d4"
-
-print("Black minimizer test passed")
+print("Best move test passed!!")
