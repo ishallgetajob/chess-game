@@ -1,73 +1,64 @@
 from fen import load_fen, START_FEN
-from draw import (
-    insufficient_material,
-    fifty_move_rule,
-    threefold_repetition,
-    record_position,
-    play_move,
-    get_game_result
-)
-#insufficiet material
-# King vs king
-board, state = load_fen(
-    "4k3/8/8/8/8/8/8/4K3 w - - 0 1"
-)
+from board import make_move
+from evaluation import evaluate_material, evaluate_board
 
-assert insufficient_material(board)
-
-# King and knight vs king
-board, state = load_fen(
-    "4k3/8/8/8/8/8/8/4K1N1 w - - 0 1"
-)
-
-assert insufficient_material(board)
-
-# King and rook vs king
-board, state = load_fen(
-    "4k3/8/8/8/8/8/8/4K2R w - - 0 1"
-)
-
-assert not insufficient_material(board)
-
-print("Insufficient material tests passed")
-
-
-#50 move rule
-board, state = load_fen(
-    "4k3/8/8/8/8/8/8/R3K3 w - - 99 50"
-)
-
-assert not fifty_move_rule(state)
-
-play_move(board, "a1a2", state)
-
-assert state["halfmove"] == 100
-assert fifty_move_rule(state)
-
-print("Fifty-move rule test passed! xd")
-
-
-#threefold repetition
+# Test 1: Starting position
 board, state = load_fen(START_FEN)
 
-record_position(board, state)
+score = evaluate_board(board)
 
-for i in range(2):
-    play_move(board, "g1f3", state)
-    play_move(board, "g8f6", state)
-    play_move(board, "f3g1", state)
-    play_move(board, "f6g8", state)
+print("Starting position:", score)
 
-assert threefold_repetition(board, state)
+assert score == 0
 
-print("Threefold repetition test passed!")
-print("Game result:", get_game_result(board, state))
-
-#checkmate priority
+#test 2 : white has extraw queen
 board, state = load_fen(
-    "7k/6Q1/6K1/8/8/8/8/8 b - - 100 51"
+    "4k3/8/8/8/8/8/8/3QK3 w - - 0 1"
 )
 
-assert get_game_result(board, state) == "checkmate"
+score = evaluate_board(board)
 
-print("Checkmate priority test passed :d")
+print("White queen advantage:", score)
+
+assert score == 900
+
+#test 3: black has extra rook
+board, state = load_fen(
+    "r3k3/8/8/8/8/8/8/4K3 w - - 0 1"
+)
+
+score = evaluate_board(board)
+
+print("Black rook advantage:", score)
+
+assert score == -500
+
+#test 4: white captures a pawn
+board, state = load_fen(START_FEN)
+
+make_move(board, "e2e4", state)
+make_move(board, "d7d5", state)
+make_move(board, "e4d5", state)
+
+score = evaluate_board(board)
+
+print("After white captures pawn:", score)
+
+assert score == 100
+
+#test 5: promotion changes material value
+board, state = load_fen(
+    "k7/4P3/8/8/8/8/8/4K3 w - - 0 1"
+)
+
+assert evaluate_board(board) == 100
+
+make_move(board, "e7e8q", state)
+
+score = evaluate_board(board)
+
+print("After promotion:", score)
+
+assert score == 900
+
+print("all material evaluation tests passed")
