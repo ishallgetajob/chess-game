@@ -1,64 +1,96 @@
 from fen import load_fen, START_FEN
+from evaluation import (
+    evaluate_board,
+    evaluate_material,
+    evaluate_position,
+    evaluate_pawn_structure,
+    evaluate_mobility,
+    is_endgame
+)
+
+board, state = load_fen(START_FEN)
+
+print("Material:", evaluate_material(board))
+print("Position:", evaluate_position(board))
+print("Pawn structure:", evaluate_pawn_structure(board))
+print("Mobility:", evaluate_mobility(board))
+print("Total:", evaluate_board(board))
+
+assert evaluate_board(board) == 0
+
+print("Starting position test passed!")
+
+
+#central knight vs corner knight testing
+board, state = load_fen(
+    "4k3/8/8/8/8/8/8/N3K3 w - - 0 1"
+)
+
+corner_score = evaluate_board(board)
+
+board, state = load_fen(
+    "4k3/8/8/8/3N4/8/8/4K3 w - - 0 1"
+)
+
+center_score = evaluate_board(board)
+
+print("Corner knight:", corner_score)
+print("Center knight:", center_score)
+
+assert center_score > corner_score
+
+print("Knight position test passed!")
+
+
+#pawn structure testing
+board, state = load_fen(
+    "4k3/8/8/8/8/8/3PP3/4K3 w - - 0 1"
+)
+
+good_structure = evaluate_pawn_structure(board)
+
+board, state = load_fen(
+    "4k3/8/8/8/8/3P4/3P4/4K3 w - - 0 1"
+)
+
+bad_structure = evaluate_pawn_structure(board)
+
+print("Good pawn structure:", good_structure)
+print("Bad pawn structure:", bad_structure)
+
+assert good_structure > bad_structure
+
+print("Pawn structure test passed!")
+
+
+# endgame detection
+board, state = load_fen(START_FEN)
+
+assert not is_endgame(board)
+
+board, state = load_fen(
+    "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1"
+)
+
+assert is_endgame(board)
+
+print("Endgame detection test passed!")
+
+
+# opening move evaluation
 from board import make_move
-from evaluation import evaluate_material, evaluate_board
 
-# Test 1: Starting position
 board, state = load_fen(START_FEN)
 
-score = evaluate_board(board)
-
-print("Starting position:", score)
-
-assert score == 0
-
-#test 2 : white has extraw queen
-board, state = load_fen(
-    "4k3/8/8/8/8/8/8/3QK3 w - - 0 1"
-)
-
-score = evaluate_board(board)
-
-print("White queen advantage:", score)
-
-assert score == 900
-
-#test 3: black has extra rook
-board, state = load_fen(
-    "r3k3/8/8/8/8/8/8/4K3 w - - 0 1"
-)
-
-score = evaluate_board(board)
-
-print("Black rook advantage:", score)
-
-assert score == -500
-
-#test 4: white captures a pawn
-board, state = load_fen(START_FEN)
+before = evaluate_board(board)
 
 make_move(board, "e2e4", state)
-make_move(board, "d7d5", state)
-make_move(board, "e4d5", state)
 
-score = evaluate_board(board)
+after = evaluate_board(board)
 
-print("After white captures pawn:", score)
+print("Before e2e4:", before)
+print("After e2e4:", after)
 
-assert score == 100
+assert after > before
 
-#test 5: promotion changes material value
-board, state = load_fen(
-    "k7/4P3/8/8/8/8/8/4K3 w - - 0 1"
-)
-
-assert evaluate_board(board) == 100
-
-make_move(board, "e7e8q", state)
-
-score = evaluate_board(board)
-
-print("After promotion:", score)
-
-assert score == 900
-
-print("all material evaluation tests passed")
+print("Opening move evaluation test passed!")
