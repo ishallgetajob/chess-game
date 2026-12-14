@@ -1,4 +1,4 @@
-from board import get_square
+from board import get_square, get_coordinates, make_move
 
 def inside_board(row, col):
     return 0 <= row<8 and 0<= col<8 #so that our pieces dont move outside of the board
@@ -176,3 +176,80 @@ def generate_moves(board, color):
                 all_moves.append(start + end)
 
     return all_moves
+
+
+
+def opposite_color(color): #returns the opp's colour
+    if color == "w":
+        return "b"
+    else:
+        return "w"
+
+
+def find_king(board, color): #finding the king's current sqr position
+    for row in range(8):
+        for col in range(8):
+            if board[row][col] == color + "K":
+                return get_square(row, col)
+
+    return None
+
+
+
+def is_in_check(board, color): #check whether the king is in check or not
+    king = find_king(board, color)
+
+    if king is None:
+        return True
+
+    enemy = opposite_color(color)
+    enemy_moves = generate_moves(board, enemy)
+
+    for move in enemy_moves: 
+        if move[2:4] == king: #suppose king e1 ma cha and the opp's move is e8e1
+            return True
+
+    return False
+
+
+#generating legal moves
+def generate_legal_moves(board, color):
+    legal_moves = []
+    possible_moves = generate_moves(board, color)
+
+    for move in possible_moves:
+        row, col = get_coordinates(move[2:4])
+
+        if board[row][col] == opposite_color(color) + "K": #if we can attack the opp king
+            continue
+
+        temp_board = []
+
+        for row in board:
+            temp_board.append(row.copy()) #temp copy of each row 
+
+        make_move(temp_board, move) #performs move in temp board
+
+        if not is_in_check(temp_board, color): #if king is not in check then we consider it legal move and it is appended to  the legal_move list
+            legal_moves.append(move)
+
+    return legal_moves
+
+
+
+#checkmate and stalemate
+#checkmate = king in check + no legal moves
+#stalemate = king not in check + no legal moves
+def game_status(board, color):
+    legal_moves = generate_legal_moves(board, color)
+
+    if len(legal_moves) == 0:
+        if is_in_check(board, color):
+            return "checkmate"
+        else:
+            return "stalemate"
+
+    if is_in_check(board, color):
+        return "check"
+
+    return "playing"
