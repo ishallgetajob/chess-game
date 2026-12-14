@@ -1,31 +1,36 @@
-from board import print_board, make_move
+from board import create_board, print_board, make_move
 from moves import generate_legal_moves
 from state import create_state
 
-board = []
-
-for row in range(8):
-    board.append(["--"] * 8)
-
-board[7][4] = "wK"
-board[7][0] = "wR"
-board[7][7] = "wR"
-board[0][4] = "bK"
-
+board = create_board()
 state = create_state()
 
-print("Before castling:")
+make_move(board, "e2e4", state)
+make_move(board, "a7a6", state)
+make_move(board, "e4e5", state)
+make_move(board, "d7d5", state)
+
+print("Before en passant:")
 print_board(board)
 
-print("Legal moves:", generate_legal_moves(board, "w", state))
+print("En passant target:", state["en_passant"])
 
-#assert check whether a condition is true or not
-assert "e1g1" in generate_legal_moves(board, "w", state)
-assert "e1c1" in generate_legal_moves(board, "w", state)
+moves = generate_legal_moves(board, "w", state)
 
-make_move(board, "e1g1", state)
+print("Legal moves:", moves)
 
-print("\nAfter castling:")
+assert "e5d6" in moves
+
+make_move(board, "e5d6", state)
+
+print("\nAfter en passant:")
 print_board(board)
 
-print("Castling rights:", state["castling"])
+print("En passant target:", state["en_passant"])
+
+assert board[2][3] == "wP"
+assert board[3][3] == "--"
+assert board[3][4] == "--"
+assert state["en_passant"] is None
+
+print("En passant test passed!")

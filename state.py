@@ -5,7 +5,8 @@ def create_state():
             "Q": True,
             "k": True,
             "q": True
-        }
+        },
+        "en_passant": None
     }
 
 
@@ -46,3 +47,17 @@ def update_castling(state, piece, start, end, captured):
             rights["k"] = False
         elif end == "a8":
             rights["q"] = False
+
+
+
+def update_en_passant(state, piece, start_row, end_row, col):
+    state["en_passant"] = None
+
+    if piece[1] == "P":
+        if abs(end_row - start_row) == 2:   #checks whether the pawn has moved two squares
+            middle_row = (start_row + end_row) // 2  
+
+            letter = "abcdefgh"[col]
+            number = 8 - middle_row
+
+            state["en_passant"] = letter + str(number)

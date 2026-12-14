@@ -1,4 +1,4 @@
-from state import update_castling
+from state import update_castling, update_en_passant
 
 
 def create_board(): #def is used to define a function in Python.
@@ -58,9 +58,19 @@ def make_move(board, move, state=None): #chessboard bata move ligyo as a paramet
     piece = board[start_row][start_col] #suppose e2 ma hamro piece cha
     captured = board[end_row][end_col]
 
+    # En passant capture
+    if piece[1] == "P" and start_col != end_col:
+        if captured == "--":
+            board[start_row][end_col] = "--"
+
+    # Update game state
     if state is not None:
         update_castling(
             state, piece, move[:2], move[2:4], captured
+        )
+
+        update_en_passant(
+            state, piece, start_row, end_row, start_col
         )
 
     if piece[1] == "K" and abs(end_col - start_col) == 2: #abs returns absolute value of a no.
@@ -73,6 +83,8 @@ def make_move(board, move, state=None): #chessboard bata move ligyo as a paramet
             board[start_row][3] = board[start_row][0]
             board[start_row][0] = "--"
 
+    
+    #promotion
     if piece[1] == "P" and len(move) == 5:
         piece = piece[0] + move[4].upper() #converts q to Q for eg
         # so instead of placing wP on e8, we place wQ

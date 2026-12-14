@@ -5,7 +5,7 @@ def inside_board(row, col):
 
 
 #pawn moves
-def pawn_moves(board, row, col):
+def pawn_moves(board, row, col, state=None):
     moves = []
     color = board[row][col][0]
 
@@ -32,6 +32,16 @@ def pawn_moves(board, row, col):
 
             if target != "--" and target[0] != color:
                 moves.append((new_row, new_col))
+
+             # En passant
+            elif state is not None and target == "--":
+                square = get_square(new_row, new_col) #converts possible diagonal dest into chess notation
+
+                if square == state["en_passant"]: #Checks whether that destination matches the stored en passant target
+                    enemy = opposite_color(color)
+
+                    if board[row][new_col] == enemy + "P": #Makes sure that an opponent's pawn actually exists beside our pawn
+                        moves.append((new_row, new_col))
 
     return moves
 
@@ -152,7 +162,7 @@ def generate_moves(board, color, state=None):
                 continue
 
             if piece[1] == "P":
-                moves = pawn_moves(board, row, col)
+                moves = pawn_moves(board, row, col, state)
 
             elif piece[1] == "N":
                 moves = knight_moves(board, row, col)
