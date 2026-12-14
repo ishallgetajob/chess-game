@@ -23,3 +23,36 @@ def print_board(board): #function that receives the chessboard as a parameter an
         print()
 
     print("   a  b  c  d  e  f  g  h")
+
+
+#converting square to coordinates (eg: e2 = (6,4)) 
+def get_coordinates(square):
+    col = "abcdefgh".index(square[0]) #square[0] vaneko 1st char i.e for eg "e"
+    #.index finds the position of a character
+    row = 8 - int(square[1]) #square[1] vaneko 2nd char for eg '2' of e2
+    return row, col     #returns the coordinates of tuple
+
+#for eg get_coordinates("e2") --> returns (6,4)
+
+# converting coordinates to square
+def get_square(row, col):
+    letter = "abcdefgh"[col]
+    number = 8 - row
+
+    return letter + str(number)
+
+#for eg get_square(6,4) --> returns e2
+#cuz e ko index 4 which is col, 2 ko index 6 i.e (8-6=2)
+
+
+#moving a piece
+def make_move(board, move): #chessboard bata move ligyo as a parameter, suppose move ="e2"
+    start_row, start_col = get_coordinates(move[:2])#current row&col ligyo after getting coordinates 
+    #from the get_coordinate func of the piece that we're gon move i.e e2 ko r&c
+   
+    end_row, end_col = get_coordinates(move[2:4]) #move garne row&col ligyo i.e e2 to e4 move[2:4]
+
+    piece = board[start_row][start_col] #suppose e2 ma hamro piece cha
+    board[end_row][end_col] = piece #e4 ma piece lane
+    board[start_row][start_col] = "--" #e2 ma -- rakhdine
+    
