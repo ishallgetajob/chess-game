@@ -53,6 +53,10 @@ def make_move(board, move): #chessboard bata move ligyo as a parameter, suppose 
     end_row, end_col = get_coordinates(move[2:4]) #move garne row&col ligyo i.e e2 to e4 move[2:4]
 
     piece = board[start_row][start_col] #suppose e2 ma hamro piece cha
+
+    if piece[1] == "P" and len(move) == 5:
+        piece = piece[0] + move[4].upper() #converts q to Q for eg
+        # so instead of placing wP on e8, we place wQ
+
     board[end_row][end_col] = piece #e4 ma piece lane
     board[start_row][start_col] = "--" #e2 ma -- rakhdine
-    

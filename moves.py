@@ -170,10 +170,14 @@ def generate_moves(board, color):
                 moves = king_moves(board, row, col)
 
             for new_row, new_col in moves:
-                start = get_square(row, col) #converting the obtained coordinates (eg (6,4)) into squares(e2)
+                start = get_square(row, col)
                 end = get_square(new_row, new_col)
 
-                all_moves.append(start + end)
+                if piece[1] == "P" and new_row in [0, 7]: #in keyword le list vitra tyo value cha ki nai vanera check garcha
+                    for promotion in ["q", "r", "b", "n"]: #loop runs 4 times with diff promotions each time
+                        all_moves.append(start + end + promotion)
+                else:
+                    all_moves.append(start + end)
 
     return all_moves
 

@@ -1,16 +1,21 @@
-from board import create_board, print_board, make_move
-from moves import generate_legal_moves, game_status
+from board import print_board, make_move
+from moves import generate_legal_moves
 
-board = create_board() #chessboard store garyo
+board = []
 
-print("Starting moves:", len(generate_legal_moves(board, "w")))
+for row in range(8):
+    board.append(["--"] * 8) #multiply the list by 8 repeats the elements 8 times
 
-make_move(board, "f2f3")
-make_move(board, "e7e5")
-make_move(board, "g2g4")
-make_move(board, "d8h4")
+board[7][4] = "wK"
+board[0][0] = "bK"
+board[1][4] = "wP"
 
-print_board(board) #displays the board
+print("Before promotion:")
+print_board(board)
 
-print("Status:", game_status(board, "w"))
 print("Legal moves:", generate_legal_moves(board, "w"))
+
+make_move(board, "e7e8n")
+
+print("\nAfter promotion:")
+print_board(board)
