@@ -9,7 +9,8 @@ def create_state():
         "en_passant": None,
         "turn": "w",
         "halfmove": 0,
-        "fullmove": 1
+        "fullmove": 1,
+        "history": []
     }
 
 

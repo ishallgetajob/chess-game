@@ -1,86 +1,73 @@
-from board import print_board, make_move
-from moves import generate_legal_moves
-from fen import load_fen, generate_fen, START_FEN
+from fen import load_fen, START_FEN
+from draw import (
+    insufficient_material,
+    fifty_move_rule,
+    threefold_repetition,
+    record_position,
+    play_move,
+    get_game_result
+)
+#insufficiet material
+# King vs king
+board, state = load_fen(
+    "4k3/8/8/8/8/8/8/4K3 w - - 0 1"
+)
 
+assert insufficient_material(board)
+
+# King and knight vs king
+board, state = load_fen(
+    "4k3/8/8/8/8/8/8/4K1N1 w - - 0 1"
+)
+
+assert insufficient_material(board)
+
+# King and rook vs king
+board, state = load_fen(
+    "4k3/8/8/8/8/8/8/4K2R w - - 0 1"
+)
+
+assert not insufficient_material(board)
+
+print("Insufficient material tests passed")
+
+
+#50 move rule
+board, state = load_fen(
+    "4k3/8/8/8/8/8/8/R3K3 w - - 99 50"
+)
+
+assert not fifty_move_rule(state)
+
+play_move(board, "a1a2", state)
+
+assert state["halfmove"] == 100
+assert fifty_move_rule(state)
+
+print("Fifty-move rule test passed! xd")
+
+
+#threefold repetition
 board, state = load_fen(START_FEN)
 
-print_board(board)
+record_position(board, state)
 
-print("Turn:", state["turn"])
-print("Castling:", state["castling"])
-print("En passant:", state["en_passant"])
-print("Halfmove:", state["halfmove"])
-print("Fullmove:", state["fullmove"])
+for i in range(2):
+    play_move(board, "g1f3", state)
+    play_move(board, "g8f6", state)
+    play_move(board, "f3g1", state)
+    play_move(board, "f6g8", state)
 
-print("Legal moves:", len(generate_legal_moves(
-    board, state["turn"], state
-)))
+assert threefold_repetition(board, state)
 
-print("Generated FEN:", generate_fen(board, state))
+print("Threefold repetition test passed!")
+print("Game result:", get_game_result(board, state))
 
-assert generate_fen(board, state) == START_FEN
+#checkmate priority
+board, state = load_fen(
+    "7k/6Q1/6K1/8/8/8/8/8 b - - 100 51"
+)
 
-print("Starting FEN test passed ^^")
+assert get_game_result(board, state) == "checkmate"
 
-
-
-make_move(board, "e2e4", state)
-
-print("\nFEN after e2e4:")
-print(generate_fen(board, state))
-
-assert state["turn"] == "b"
-assert state["en_passant"] == "e3"
-assert state["halfmove"] == 0
-assert state["fullmove"] == 1
-
-assert generate_fen(board, state) == "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1"
-
-print("Move FEN test passed xd")
-
-
-
-fen = "k7/4P3/8/8/8/8/8/4K3 w - - 0 1"
-
-board, state = load_fen(fen)
-
-print("\nCustom position:")
-print_board(board)
-
-moves = generate_legal_moves(board, state["turn"], state)
-
-print("Legal moves:", moves)
-
-assert "e7e8q" in moves
-assert "e7e8r" in moves
-assert "e7e8b" in moves
-assert "e7e8n" in moves
-
-assert generate_fen(board, state) == fen
-
-print("Custom FEN test passed ^^")
-
-
-
-board, state = load_fen(START_FEN)
-
-make_move(board, "e2e4", state)
-make_move(board, "e7e5", state)
-make_move(board, "g1f3", state)
-make_move(board, "b8c6", state)
-
-assert state["turn"] == "w"
-assert state["halfmove"] == 2
-assert state["fullmove"] == 3
-
-make_move(board, "d2d4", state)
-
-assert state["halfmove"] == 0
-
-make_move(board, "e5d4", state)
-
-assert state["halfmove"] == 0
-assert state["fullmove"] == 4
-assert state["turn"] == "w"
-
-print("Move counter test passed xdd")
+print("Checkmate priority test passed :d")
