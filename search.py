@@ -1,4 +1,5 @@
 import time
+from threading import Event
 from board import make_move, get_coordinates
 from evaluation import evaluate_board, PIECE_VALUES
 from moves import generate_legal_moves, is_in_check
@@ -9,11 +10,15 @@ MATE_SCORE = 100000
 nodes = 0
 MAX_Q_DEPTH = 4
 stop_time = None
+stop_event = Event()
 
 class SearchTimeout(Exception):
     pass #leaves the class body empty
 
 def check_time():
+    if stop_event.is_set():
+        raise SearchTimeout()
+
     if stop_time is not None:
         if time.monotonic() >= stop_time:
             raise SearchTimeout()
@@ -394,7 +399,10 @@ def iterative_deepening(board, state, max_depth=5, time_limit=3):
     best_score = evaluate_board(board)
     completed_depth = 0
 
-    stop_time = time.monotonic() + time_limit
+    if time_limit is None:
+        stop_time = None
+    else:
+        stop_time = time.monotonic() + time_limit
 
     try:
         for depth in range(1, max_depth + 1):
